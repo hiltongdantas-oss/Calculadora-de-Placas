@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Placas Avançada</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+            color: #333;
+        }
+        .calculator {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            padding: 24px;
+            width: 100%;
+            max-width: 450px;
+        }
+        .calculator h1 {
+            text-align: center;
+            margin-top: 0;
+            color: #1a1a1a;
+            font-size: 1.5rem;
+        }
+
+        /* --- Ilustração Fixa --- */
+        #staticIllustration {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 180px;
+            margin-bottom: 20px;
+            padding-top: 20px;
+        }
+        .static-plate {
+            width: 146px; 
+            height: 186px; 
+            background-color: #add8e6;
+            border: 2px solid #007bff;
+            box-sizing: border-box;
+        }
+        .static-label {
+            position: absolute;
+            font-size: 13px;
+            color: #333;
+            background-color: #f4f7f6;
+            padding: 0 4px;
+            font-weight: 500;
+        }
+        .width-label {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .width-label::before {
+            content: '↔';
+            margin-right: 5px;
+            font-weight: bold;
+        }
+        .length-label {
+            left: calc(50% - 73px - 50px);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .length-label::before {
+            content: '↕';
+            display: block;
+            text-align: center;
+            font-weight: bold;
+        }
+        /* --- Fim da Ilustração --- */
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group h3 {
+            margin-bottom: 12px;
+            color: #555;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 6px;
+            font-size: 1rem;
+        }
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .input-field {
+            flex: 1;
+        }
+        .input-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .input-field input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        input[readonly] {
+            background-color: #f0f0f0;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button.primary {
+            background-color: #007bff;
+        }
+        button.primary:hover {
+            background-color: #0056b3;
+        }
+        button.secondary {
+            background-color: #6c757d;
+        }
+        button.secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        /* --- Estilos do Resultado --- */
+        #result {
+            margin-top: 24px;
+            display: none; 
+        }
+        #result.error {
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #d8000c;
+            background-color: #ffe6e6;
+            border: 1px solid #ffb3b3;
+            padding: 16px;
+            border-radius: 8px;
+            display: block;
+        }
+        
+        .summary-box {
+            background-color: #e6f7ff;
+            border: 1px solid #b3e0ff;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .summary-box h2 {
+            font-size: 1.25rem;
+            color: #0056b3;
+            margin-top: 0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #b3e0ff;
+            padding-bottom: 8px;
+        }
+        .summary-box p {
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2a2a2a;
+        }
+        .summary-box p.sub-detail { 
+            font-size: 0.9rem;
+            font-weight: normal;
+            color: #333;
+            margin-top: -5px;
+        }
+        
+        .calculation-details {
+            margin-top: 15px;
+            background-color: #f8f8f8;
+            border: 1px solid #eee;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .calculation-details p {
+            margin: 0 0 8px 0;
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.3;
+        }
+        .calculation-details p:last-child {
+            margin-bottom: 0;
+        }
+
+        .illustration-container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none; 
+        }
+        .plate-illustration {
+            border: 2px solid #007bff;
+            background-color: #add8e6;
+            position: relative;
+            box-sizing: border-box;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            justify-content: flex-start;
+            overflow: hidden;
+        }
+        .piece-illustration {
+            background-color: #ff6347;
+            border: 1px dashed #fff;
+            box-sizing: border-box;
+            position: absolute;
+            opacity: 0.8;
+        }
+        .plate-orientation-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h1>Calculadora de Placas</h1>
+
+        <div id="staticIllustration">
+            <span class="static-label width-label">Largura (36.5mm)</span>
+            <span class="static-label length-label">Comp.<br>(46.5mm)</span>
+            <div class="static-plate"></div>
+        </div>
+
+        <div class="input-group">
+            <h3>🎯 Total Desejado</h3>
+            <div class="input-row">
+                <div class="input-field">
+                    <label for="desiredPieces">Quantas peças precisa?</label>
+                    <input type="number" id="desiredPieces" placeholder="ex: 200">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <h3>📐 Medidas da Placa (mm)</h3>
+            <div class="input-row">
+                <div class="input-field">
+                    <label for="plateWidth">Largura</label>
+                    <input type="number" id="plateWidth" value="36.5" placeholder="ex: 36" readonly>
+                </div>
+                <div class="input-field">
+                    <label for="plateLength">Comprimento</label>
+                    <input type="number" id="plateLength" value="46.5" placeholder="ex: 46" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <h3>🧩 Medidas Finais da Peça (mm)</h3>
+            <div class="input-row">
+                <div class="input-field">
+                    <label for="pieceWidth">Largura</label>
+                    <input type="number" id="pieceWidth" placeholder="ex: 8">
+                </div>
+                
+                <div class="input-field">
+                    <label for="plateThickness">Espessura (mm)</label>
+                    <input type="number" id="plateThickness" placeholder="Ex: 7">
+                </div>
+                
+                <div class="input-field">
+                    <label for="pieceLength">Comprimento</label>
+                    <input type="number" id="pieceLength" placeholder="ex: 10">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <h3>⚙ Espessura do Corte (mm)</h3>
+            <div class="input-field">
+                <label for="kerfThickness">Quanto o corte "come" de material?</label>
+                <input type="number" id="kerfThickness" value="1.1" step="0.1" placeholder="ex: 1" readonly>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="calculateBtn" class="primary">Calcular</button>
+            <button id="clearBtn" class="secondary">Limpar</button>
+        </div>
+
+        <div id="result">
+            <div id="summaryBox" class="summary-box"></div>
+            <div id="detailsBox" class="calculation-details"></div>
+        </div>
+
+        <div id="illustrationContainer" class="illustration-container">
+            <p id="plateOrientation" class="plate-orientation-text"></p>
+            <div id="plateIllustration" class="plate-illustration"></div>
+        </div>
+        
+    </div>
+
+    <script>
+        const SAFETY_MARGIN_MM = 0.5; 
+        const MARGIN_PIECES = 5;      
+        
+        const calculateBtn = document.getElementById('calculateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resultDiv = document.getElementById('result');
+        const summaryBox = document.getElementById('summaryBox');
+        const detailsBox = document.getElementById('detailsBox');
+        
+        const plateIllustrationDiv = document.getElementById('plateIllustration');
+        const illustrationContainer = document.getElementById('illustrationContainer');
+        const plateOrientationText = document.getElementById('plateOrientation');
+
+        clearBtn.addEventListener('click', function() {
+            document.getElementById('pieceWidth').value = '';
+            document.getElementById('pieceLength').value = '';
+            document.getElementById('kerfThickness').value = '1.1';
+            document.getElementById('desiredPieces').value = '';
+            document.getElementById('plateThickness').value = ''; 
+            document.getElementById('plateWidth').value = '36.5';
+            document.getElementById('plateLength').value = '46.5';
+            
+            resultDiv.style.display = 'none';
+            illustrationContainer.style.display = 'none';
+            plateIllustrationDiv.innerHTML = '';
+            plateOrientationText.innerText = '';
+            resultDiv.classList.remove('error');
+        });
+
+        calculateBtn.addEventListener('click', function() {
+            const pw = parseFloat(document.getElementById('plateWidth').value);
+            const pl = parseFloat(document.getElementById('plateLength').value);
+            
+            const cw_input = parseFloat(document.getElementById('pieceWidth').value);
+            const cl_input = parseFloat(document.getElementById('pieceLength').value);
+            
+            // Margem de 0.5 apenas na LARGURA
+            const cw = cw_input + SAFETY_MARGIN_MM; 
+            // Comprimento é exato
+            const cl = cl_input; 
+            
+            let kerf = parseFloat(document.getElementById('kerfThickness').value);
+            const desiredPieces = parseInt(document.getElementById('desiredPieces').value);
+            
+            const plateThickness = parseFloat(document.getElementById('plateThickness').value);
+
+            resultDiv.classList.remove('error');
+            plateIllustrationDiv.innerHTML = ''; // Limpa ilustrações antigas
+            illustrationContainer.style.display = 'none';
+            plateOrientationText.innerText = '';
+            summaryBox.innerHTML = ''; 
+            detailsBox.innerHTML = ''; 
+
+            if (isNaN(cw_input) || isNaN(cl_input) || cw_input <= 0 || cl_input <= 0) {
+                resultDiv.innerHTML = 'Por favor, preencha as medidas da PEÇA com números maiores que zero.';
+                resultDiv.classList.add('error');
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            // --- CÁLCULO DE ORIENTAÇÃO ---
+            let maxPieces = 0;
+            let bestOrientation = '';
+            let piecesFitWidth = 0;
+            let piecesFitLength = 0;
+            let effectivePieceWidth = 0;
+            let effectivePieceLength = 0;
+            let orientacaoTexto = '';
+
+            // Orientação 1: Peça "deitada" (cw alinhado com pw)
+            let numW1 = Math.floor((pw + kerf) / (cw + kerf));
+            let numL1 = Math.floor((pl + kerf) / (cl + kerf));
+            let total1 = numW1 * numL1;
+
+            // Orientação 2: Peça "em pé" (cl alinhado com pw)
+            let numW2 = Math.floor((pw + kerf) / (cl + kerf));
+            let numL2 = Math.floor((pl + kerf) / (cw + kerf));
+            let total2 = numW2 * numL2;
+            
+            if (total1 >= total2) {
+                maxPieces = total1;
+                bestOrientation = Orientação Otimizada: Deitada (${numW1} x ${numL1} peças);
+                orientacaoTexto = 'Deitada';
+                piecesFitWidth = numW1;
+                piecesFitLength = numL1;
+                effectivePieceWidth = cw; 
+                effectivePieceLength = cl; 
+            } else {
+                maxPieces = total2;
+                bestOrientation = Orientação Otimizada: Em Pé (${numW2} x ${numL2} peças);
+                orientacaoTexto = 'Em Pé';
+                piecesFitWidth = numW2;
+                piecesFitLength = numL2;
+                effectivePieceWidth = cl; 
+                effectivePieceLength = cw; 
+            }
+
+            // --- GERAÇÃO DO RESUMO E DETALHES ---
+            
+            let summaryHtml = '';
+            let detailsHtml = '';
+            const lengthCalc = (cl_input * 2) + kerf; // Cálculo da soma
+
+            if (!isNaN(desiredPieces) && desiredPieces > 0) {
+                summaryHtml += <h2>Resumo do Pedido</h2>;
+                if (maxPieces === 0) {
+                    summaryHtml += <p style="color: red;">Nenhuma peça cabe na placa. Pedido não pode ser calculado.</p>;
+                } else {
+                    const totalDesiredWithMargin = desiredPieces + MARGIN_PIECES;
+                    const platesNeeded = Math.ceil(totalDesiredWithMargin / maxPieces);
+                    const totalPiecesProduced = platesNeeded * maxPieces;
+                    const extraPieces = totalPiecesProduced - desiredPieces;
+
+                    summaryHtml += <p>Você precisa de <strong>${platesNeeded} placa(s)</strong>.</p>;
+                    summaryHtml += <p class="sub-detail">Cabem <strong>${maxPieces} peças</strong> por placa.</p>;
+                    
+                    if (!isNaN(plateThickness) && plateThickness > 0) {
+                        const materialToUse = plateThickness + 0.5;
+                        summaryHtml += <p class="sub-detail"><strong>Espessura Final: ${plateThickness}mm</strong></p>;
+                        summaryHtml += <p class="sub-detail"><strong>(Pegar placa de: ${materialToUse}mm)</strong></p>;
+                    }
+                    
+                    // --- ALTERAÇÃO APLICADA AQUI (SIMPLIFICADO) ---
+                    summaryHtml += <p class="sub-detail"><strong>Orientação: ${orientacaoTexto} = ${lengthCalc.toFixed(1)}mm</strong></p>;
+
+                    summaryHtml += <p>Total produzido: <strong>${totalPiecesProduced} peças</strong>.</p>;
+                    summaryHtml += <p class="sub-detail">(Pedido de ${desiredPieces} + ${MARGIN_PIECES} de margem. Você terá ${extraPieces} peças acima do seu pedido.)</p>;
+                }
+            } else {
+                summaryHtml += <h2>Resumo por Placa</h2>;
+                summaryHtml += <p>Cabem <strong>${maxPieces} peças</strong> por placa.</p>;
+                
+                if (!isNaN(plateThickness) && plateThickness > 0) {
+                    const materialToUse = plateThickness + 0.5;
+                    summaryHtml += <p class="sub-detail"><strong>Espessura Final: ${plateThickness}mm</strong></p>;
+                    summaryHtml += <p class="sub-detail"><strong>(Pegar placa de: ${materialToUse}mm)</strong></p>;
+                }
+
+                // --- ALTERAÇÃO APLICADA AQUI (SIMPLIFICADO) ---
+                summaryHtml += <p class="sub-detail"><strong>Orientação: ${orientacaoTexto} = ${lengthCalc.toFixed(1)}mm</strong></p>;
+            }
+
+            // O 'detailsBox' agora foca apenas na medida da peça
+            detailsHtml += <p>Peça de ${cw_input}x${cl_input}mm calculada como <strong>${cw.toFixed(1)}x${cl.toFixed(1)}mm</strong> (inclui ${SAFETY_MARGIN_MM}mm de margem para retífica **apenas na largura**).</p>;
+
+            resultDiv.style.display = 'block';
+            resultDiv.classList.remove('error');
+            summaryBox.innerHTML = summaryHtml;
+            detailsBox.innerHTML = detailsHtml;
+
+            // --- ILUSTRAÇÃO DA PLACA ---
+            if (maxPieces > 0) {
+                illustrationContainer.style.display = 'flex';
+                // O texto acima da ilustração continua completo
+                plateOrientationText.innerText = bestOrientation; 
+
+                const maxDim = Math.max(pw, pl);
+                const scaleFactor = 300 / maxDim; 
+
+                plateIllustrationDiv.style.width = ${pw * scaleFactor}px;
+                plateIllustrationDiv.style.height = ${pl * scaleFactor}px;
+
+                let piecesCount = 0;
+                for (let j = 0; j < piecesFitLength; j++) {
+                    for (let i = 0; i < piecesFitWidth; i++) {
+                        if (piecesCount < maxPieces) {
+                            const pieceDiv = document.createElement('div');
+                            pieceDiv.classList.add('piece-illustration');
+                            
+                            let pieceVisualWidth = effectivePieceWidth * scaleFactor;
+                            let pieceVisualLength = effectivePieceLength * scaleFactor;
+
+                            pieceDiv.style.width = ${pieceVisualWidth}px;
+                            pieceDiv.style.height = ${pieceVisualLength}px;
+                            
+                            let leftPos = i * (effectivePieceWidth + kerf) * scaleFactor;
+                            let topPos = j * (effectivePieceLength + kerf) * scaleFactor;
+
+                            pieceDiv.style.left = ${leftPos}px;
+                            pieceDiv.style.top = ${topPos}px;
+                            plateIllustrationDiv.appendChild(pieceDiv);
+                            
+                            piecesCount++;
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
